@@ -1,0 +1,2205 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CreditGuard - Interactive Credit Risk Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #f8fafc; /* slate-50 */
+        color: #334155; /* slate-700 */
+      }
+      .dark body {
+        background-color: #0f172a; /* slate-900 */
+        color: #cbd5e1; /* slate-300 */
+      }
+      .section-title {
+        @apply text-3xl md:text-4xl font-bold text-slate-800 mb-4 text-center;
+      }
+      .dark .section-title {
+        @apply text-slate-100;
+      }
+      .section-subtitle {
+        @apply text-lg md:text-xl text-slate-500 mb-12 text-center max-w-3xl mx-auto;
+      }
+      .dark .section-subtitle {
+        @apply text-slate-400;
+      }
+      .card {
+        @apply bg-white rounded-xl shadow-md border border-slate-200/60 overflow-hidden h-full;
+      }
+      .dark .card {
+        @apply bg-slate-800 border-slate-700;
+      }
+      .card-interactive {
+        @apply bg-white rounded-2xl shadow-lg border border-slate-200/80 overflow-hidden h-full transition-all duration-300;
+      }
+      .dark .card-interactive {
+        @apply bg-slate-800 border-slate-700;
+      }
+      .card-content {
+        @apply p-6;
+      }
+      .card-title {
+        @apply text-xl font-bold text-slate-800 mb-3;
+      }
+      .dark .card-title {
+        @apply text-slate-200;
+      }
+      .nav-link {
+        @apply text-slate-600 hover:text-sky-600 transition-colors duration-300 font-medium;
+      }
+      .dark .nav-link {
+        @apply text-slate-400 hover:text-sky-400;
+      }
+      .nav-link.active {
+        @apply text-sky-600 font-semibold;
+      }
+      .dark .nav-link.active {
+        @apply text-sky-400;
+      }
+      .fade-in-up {
+        opacity: 0;
+        transform: translateY(20px);
+        transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+      }
+      .fade-in-up.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .slider-label {
+        @apply flex justify-between items-center mb-1 text-sm font-medium text-slate-600;
+      }
+      .dark .slider-label {
+        @apply text-slate-400;
+      }
+      .slider-input {
+        @apply w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer;
+      }
+      .dark .slider-input {
+        @apply bg-slate-700;
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        @apply w-4 h-4 bg-sky-600 rounded-full appearance-none transition-all duration-150 ease-in-out ring-4 ring-sky-600/20;
+      }
+      .dark input[type="range"]::-webkit-slider-thumb {
+        @apply bg-sky-500 ring-sky-500/20;
+      }
+      input[type="range"]::-moz-range-thumb {
+        @apply w-4 h-4 bg-sky-600 rounded-full border-none;
+      }
+      .dark input[type="range"]::-moz-range-thumb {
+        @apply bg-sky-500;
+      }
+      .metric-card {
+        @apply bg-slate-50 p-4 rounded-lg text-center border border-slate-200;
+      }
+      .dark .metric-card {
+        @apply bg-slate-700/50 border-slate-700;
+      }
+      .metric-value {
+        @apply text-2xl font-bold text-sky-600;
+      }
+      .dark .metric-value {
+        @apply text-sky-400;
+      }
+      .metric-label {
+        @apply text-sm font-medium text-slate-500;
+      }
+      .dark .metric-label {
+        @apply text-slate-400;
+      }
+      .progress-bar-inner {
+        @apply bg-sky-600 h-2.5 rounded-full transition-all duration-500;
+      }
+      .tab-button {
+        @apply px-3 py-2 text-sm font-semibold text-slate-600 rounded-md hover:bg-slate-100 transition-colors duration-200 flex items-center space-x-2 flex-1 justify-center;
+      }
+      .dark .tab-button {
+        @apply text-slate-300 hover:bg-slate-700;
+      }
+      .tab-button.active {
+        @apply bg-sky-600 text-white hover:bg-sky-600 shadow-md;
+      }
+      .dark .tab-button.active {
+        @apply bg-sky-500 text-white hover:bg-sky-500;
+      }
+      .select-input {
+        @apply w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition-all duration-150 bg-white text-slate-900;
+      }
+      .dark .select-input {
+        @apply bg-slate-700 border-slate-600 text-slate-200;
+      }
+      .model-card {
+        @apply p-3 border-2 rounded-lg cursor-pointer transition-all duration-200 text-center flex flex-col items-center justify-center;
+      }
+      .model-card.selected {
+        @apply border-sky-500 bg-sky-50 shadow-md;
+      }
+      .dark .model-card.selected {
+        @apply border-sky-500 bg-sky-900/50;
+      }
+      .model-card:not(.selected) {
+        @apply border-slate-200 bg-white hover:bg-slate-50;
+      }
+      .dark .model-card:not(.selected) {
+        @apply border-slate-700 bg-slate-800 hover:bg-slate-700;
+      }
+      .page {
+        display: none;
+      }
+      .page.active {
+        display: block;
+      }
+    </style>
+  </head>
+  <body class="antialiased">
+    <!-- Header & Navigation -->
+    <header
+      id="header"
+      class="bg-white/80 dark:bg-slate-900/80 backdrop-blur-lg sticky top-0 z-50 border-b border-slate-200/80 dark:border-slate-700/80"
+    >
+      <div
+        class="container mx-auto px-6 py-4 flex justify-between items-center"
+      >
+        <a href="#home" class="flex items-center space-x-2">
+          <svg
+            class="w-8 h-8 text-sky-600 dark:text-sky-400"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="1.5"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.286zm0 13.036h.008v.008h-.008v-.008z"
+            />
+          </svg>
+          <span class="text-2xl font-bold text-slate-800 dark:text-slate-200"
+            >CreditGuard</span
+          >
+        </a>
+        <div class="flex items-center space-x-8">
+          <nav class="hidden md:flex space-x-8">
+            <a href="#home" class="nav-link">Home</a>
+            <a href="#models" class="nav-link">Models</a>
+            <a href="#analytics" class="nav-link">Analytics</a>
+            <a href="#evaluation" class="nav-link">Evaluation</a>
+          </nav>
+          <button
+            id="theme-toggle"
+            class="text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg p-2"
+          >
+            <svg
+              id="theme-toggle-dark-icon"
+              class="w-5 h-5 hidden"
+              fill="currentColor"
+              viewBox="0 0 20 20"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"
+              ></path>
+            </svg>
+            <svg
+              id="theme-toggle-light-icon"
+              class="w-5 h-5 hidden"
+              fill="currentColor"
+              viewBox="0 0 20 20"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm-.707 8.486a1 1 0 011.414 0l.707.707a1 1 0 01-1.414 1.414l-.707-.707a1 1 0 010-1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"
+                fill-rule="evenodd"
+                clip-rule="evenodd"
+              ></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+      <!-- Home Page -->
+      <section id="home" class="page">
+        <div class="bg-white dark:bg-slate-900 py-20 md:py-28">
+          <div class="container mx-auto px-6 text-center">
+            <h1
+              class="text-4xl md:text-6xl font-extrabold text-slate-800 dark:text-slate-100 leading-tight mb-6"
+            >
+              The Engine of Proactive <br class="hidden md:block" />
+              <span class="text-sky-600 dark:text-sky-400"
+                >Credit Risk Management</span
+              >
+            </h1>
+            <p
+              class="max-w-3xl mx-auto text-lg md:text-xl text-slate-600 dark:text-slate-400 mb-10"
+            >
+              Our platform moves beyond static scorecards to provide a dynamic,
+              forward-looking risk management engine. Configure, run, and
+              analyze industry-leading models to make data-driven decisions with
+              confidence.
+            </p>
+            <a
+              href="#analytics"
+              class="bg-sky-600 text-white font-bold px-8 py-4 rounded-lg hover:bg-sky-700 transition-all duration-300 text-lg inline-block shadow-lg hover:shadow-xl transform hover:scale-105"
+              >Interact with Our Models</a
+            >
+          </div>
+        </div>
+      </section>
+
+      <!-- Models Page -->
+      <section id="models" class="page">
+        <div class="py-20 md:py-24">
+          <div class="container mx-auto px-6">
+            <h2 class="section-title">Advanced Credit Risk Models</h2>
+            <p class="section-subtitle">
+              Assess the fundamental components of credit risk for each borrower
+              with our comprehensive library of models, from interpretable
+              statistics to state-of-the-art machine learning.
+            </p>
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8 fade-in-up">
+              <div
+                class="card transform hover:-translate-y-2 transition-transform duration-300"
+              >
+                <div class="p-6">
+                  <h4 class="card-title">Logistic Regression</h4>
+                  <p class="text-slate-600 dark:text-slate-400">
+                    The industry-standard benchmark, valued for its simplicity
+                    and high interpretability.
+                  </p>
+                </div>
+              </div>
+              <div
+                class="card transform hover:-translate-y-2 transition-transform duration-300"
+              >
+                <div class="p-6">
+                  <h4 class="card-title">Gradient Boosting</h4>
+                  <p class="text-slate-600 dark:text-slate-400">
+                    State-of-the-art algorithms that deliver superior predictive
+                    accuracy.
+                  </p>
+                </div>
+              </div>
+              <div
+                class="card transform hover:-translate-y-2 transition-transform duration-300"
+              >
+                <div class="p-6">
+                  <h4 class="card-title">Random Forests</h4>
+                  <p class="text-slate-600 dark:text-slate-400">
+                    A powerful and robust ensemble method that prevents
+                    overfitting.
+                  </p>
+                </div>
+              </div>
+              <div
+                class="card transform hover:-translate-y-2 transition-transform duration-300"
+              >
+                <div class="p-6">
+                  <h4 class="card-title">Neural Networks</h4>
+                  <p class="text-slate-600 dark:text-slate-400">
+                    Uncover deeply embedded, subtle patterns in vast and complex
+                    datasets.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Analytics Page -->
+      <section id="analytics" class="page">
+        <div
+          class="py-20 md:py-28 bg-slate-100 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800"
+        >
+          <div class="container mx-auto px-6">
+            <h2 class="section-title">Interactive Analytics Suite</h2>
+            <p class="section-subtitle">
+              Experience our hybrid modeling framework. Train models, analyze
+              individual applicants, and run portfolio-level simulations in
+              real-time.
+            </p>
+            <div class="grid lg:grid-cols-5 gap-8">
+              <!-- Left Panel: Interactive Models -->
+              <div class="lg:col-span-3 space-y-8">
+                <!-- Live Model Prediction -->
+                <div class="card-interactive fade-in-up">
+                  <div class="card-content">
+                    <div class="flex items-center mb-6">
+                      <div
+                        class="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mr-4 shadow-sm"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          class="h-6 w-6"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                          stroke-width="2"
+                        >
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"
+                          />
+                        </svg>
+                      </div>
+                      <div>
+                        <h3 class="card-title !mb-0">
+                          Individual Risk Analysis
+                        </h3>
+                        <p class="text-slate-500 dark:text-slate-400 text-sm">
+                          Analyze an applicant using the hybrid model framework.
+                        </p>
+                      </div>
+                    </div>
+                    <div id="model-training-view">
+                      <p class="text-slate-600 dark:text-slate-400 mb-4">
+                        Click to simulate training three distinct models on
+                        historical credit data.
+                      </p>
+                      <button
+                        id="train-model-btn"
+                        class="w-full bg-emerald-600 text-white font-semibold py-2.5 rounded-lg hover:bg-emerald-700 transition-colors duration-300 transform hover:scale-105"
+                      >
+                        Train All Models
+                      </button>
+                      <div id="training-progress-container" class="hidden mt-4">
+                        <div class="flex justify-between mb-1">
+                          <span
+                            class="text-base font-medium text-slate-700 dark:text-slate-300"
+                            >Training...</span
+                          ><span
+                            id="progress-percent"
+                            class="text-sm font-medium text-slate-700 dark:text-slate-300"
+                            >0%</span
+                          >
+                        </div>
+                        <div
+                          class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2.5"
+                        >
+                          <div
+                            id="progress-bar-inner"
+                            class="progress-bar-inner"
+                            style="width: 0%"
+                          ></div>
+                        </div>
+                      </div>
+                    </div>
+                    <div id="model-prediction-view" class="hidden">
+                      <div
+                        class="text-sm text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-900/30 p-3 rounded-md mb-4 border border-emerald-200 dark:border-emerald-500/30"
+                      >
+                        <h4 class="font-bold mb-2">
+                          Models Trained Successfully!
+                        </h4>
+                        <div class="grid grid-cols-3 gap-2 text-xs">
+                          <div class="text-center">
+                            <strong>LogReg</strong><br />AUC: 0.88
+                          </div>
+                          <div class="text-center">
+                            <strong>LightGBM</strong><br />AUC: 0.94
+                          </div>
+                          <div class="text-center">
+                            <strong>Neural Net</strong><br />AUC: 0.96
+                          </div>
+                        </div>
+                      </div>
+                      <div class="mb-4">
+                        <h4
+                          class="font-semibold text-slate-700 dark:text-slate-300 mb-2"
+                        >
+                          1. Select Primary Model
+                        </h4>
+                        <div id="model-selector" class="grid grid-cols-3 gap-2">
+                          <button
+                            data-model="logistic_regression"
+                            class="model-card"
+                          >
+                            <span class="font-bold text-sm">LogReg</span
+                            ><span
+                              class="block text-xs text-slate-500 dark:text-slate-400"
+                              >Interpretability</span
+                            ></button
+                          ><button
+                            data-model="gradient_boosting"
+                            class="model-card selected"
+                          >
+                            <span class="font-bold text-sm">LightGBM</span
+                            ><span
+                              class="block text-xs text-slate-500 dark:text-slate-400"
+                              >Accuracy</span
+                            ></button
+                          ><button
+                            data-model="neural_network"
+                            class="model-card"
+                          >
+                            <span class="font-bold text-sm">Neural Net</span
+                            ><span
+                              class="block text-xs text-slate-500 dark:text-slate-400"
+                              >Performance</span
+                            >
+                          </button>
+                        </div>
+                      </div>
+                      <h4
+                        class="font-semibold text-slate-700 dark:text-slate-300 mb-3"
+                      >
+                        2. Input Applicant Data
+                      </h4>
+                      <div
+                        class="grid grid-cols-1 md:grid-cols-3 gap-x-6 gap-y-4"
+                      >
+                        <div class="space-y-4">
+                          <div>
+                            <div class="slider-label">
+                              <span>Credit Score</span
+                              ><span
+                                id="credit-score-value"
+                                class="font-semibold"
+                                >680</span
+                              >
+                            </div>
+                            <input
+                              type="range"
+                              id="credit-score-slider"
+                              min="300"
+                              max="850"
+                              step="1"
+                              value="680"
+                              class="slider-input"
+                            />
+                          </div>
+                          <div>
+                            <div class="slider-label">
+                              <span>Annual Income</span
+                              ><span
+                                id="annual-income-value"
+                                class="font-semibold"
+                                >₹12,00,000</span
+                              >
+                            </div>
+                            <input
+                              type="range"
+                              id="annual-income-slider"
+                              min="3"
+                              max="100"
+                              step="1"
+                              value="12"
+                              class="slider-input"
+                            />
+                          </div>
+                        </div>
+                        <div class="space-y-4">
+                          <div>
+                            <div class="slider-label">
+                              <span>Loan Amount</span
+                              ><span
+                                id="loan-amount-value"
+                                class="font-semibold"
+                                >₹10,00,000</span
+                              >
+                            </div>
+                            <input
+                              type="range"
+                              id="loan-amount-slider"
+                              min="50000"
+                              max="5000000"
+                              step="10000"
+                              value="1000000"
+                              class="slider-input"
+                            />
+                          </div>
+                          <div>
+                            <div class="slider-label">
+                              <span>Loan-to-Value (LTV)</span
+                              ><span id="ltv-value" class="font-semibold"
+                                >80%</span
+                              >
+                            </div>
+                            <input
+                              type="range"
+                              id="ltv-slider"
+                              min="10"
+                              max="100"
+                              step="1"
+                              value="80"
+                              class="slider-input"
+                            />
+                          </div>
+                        </div>
+                        <div class="space-y-4">
+                          <div>
+                            <div class="slider-label">
+                              <span>Debt-to-Income (DTI)</span
+                              ><span id="dti-value" class="font-semibold"
+                                >35%</span
+                              >
+                            </div>
+                            <input
+                              type="range"
+                              id="dti-slider"
+                              min="5"
+                              max="60"
+                              step="1"
+                              value="35"
+                              class="slider-input"
+                            />
+                          </div>
+                          <div>
+                            <div class="slider-label">
+                              <span>Credit History</span
+                              ><span
+                                id="credit-history-value"
+                                class="font-semibold"
+                                >12 years</span
+                              >
+                            </div>
+                            <input
+                              type="range"
+                              id="credit-history-slider"
+                              min="1"
+                              max="30"
+                              step="1"
+                              value="12"
+                              class="slider-input"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      <div
+                        class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 mt-4"
+                      >
+                        <div>
+                          <label
+                            for="loan-purpose-selector"
+                            class="slider-label"
+                            ><span>Loan Purpose</span></label
+                          ><select
+                            id="loan-purpose-selector"
+                            class="select-input"
+                          >
+                            <option value="debt_consolidation">
+                              Debt Consolidation
+                            </option>
+                            <option value="home_purchase">Home Purchase</option>
+                            <option value="business">Business</option>
+                            <option value="other">Other</option>
+                          </select>
+                        </div>
+                        <div>
+                          <div class="slider-label">
+                            <span>Open Credit Lines</span
+                            ><span id="open-lines-value" class="font-semibold"
+                              >8</span
+                            >
+                          </div>
+                          <input
+                            type="range"
+                            id="open-lines-slider"
+                            min="1"
+                            max="30"
+                            step="1"
+                            value="8"
+                            class="slider-input"
+                          />
+                        </div>
+                      </div>
+                      <button
+                        id="predict-btn"
+                        class="mt-6 w-full bg-sky-600 text-white font-semibold py-2.5 rounded-lg hover:bg-sky-700 transition-colors duration-300 transform hover:scale-105"
+                      >
+                        Analyze Applicant
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <!-- Monte Carlo Simulation -->
+                <div class="card-interactive fade-in-up">
+                  <div class="card-content">
+                    <div class="flex items-center mb-6">
+                      <div
+                        class="w-12 h-12 rounded-full bg-sky-100 dark:bg-sky-900/50 text-sky-600 dark:text-sky-400 flex items-center justify-center mr-4 shadow-sm"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          class="h-6 w-6"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                          stroke-width="2"
+                        >
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"
+                          />
+                        </svg>
+                      </div>
+                      <div>
+                        <h3 class="card-title !mb-0">
+                          Portfolio Risk Simulation
+                        </h3>
+                        <p class="text-slate-500 dark:text-slate-400 text-sm">
+                          Simulate loss distribution for the entire portfolio.
+                        </p>
+                      </div>
+                    </div>
+                    <div class="space-y-4">
+                      <div class="slider-label">
+                        <span>Number of Simulations</span
+                        ><span id="simulations-value" class="font-semibold"
+                          >10,000</span
+                        >
+                      </div>
+                      <input
+                        type="range"
+                        id="simulations-slider"
+                        min="1000"
+                        max="50000"
+                        step="1000"
+                        value="10000"
+                        class="slider-input"
+                      />
+                    </div>
+                    <button
+                      id="run-simulation-btn"
+                      class="mt-6 w-full bg-sky-600 text-white font-semibold py-2.5 rounded-lg hover:bg-sky-700 transition-colors duration-300 transform hover:scale-105"
+                    >
+                      Run Portfolio Simulation
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Panel: Results & Visualization -->
+              <div class="lg:col-span-2 card-interactive fade-in-up">
+                <div class="card-content">
+                  <h3
+                    class="text-xl font-bold text-slate-800 dark:text-slate-200 mb-4"
+                  >
+                    Analysis Results
+                  </h3>
+                  <div
+                    id="results-placeholder"
+                    class="text-center py-12 text-slate-400 dark:text-slate-500"
+                  >
+                    <svg
+                      class="mx-auto h-12 w-12"
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke-width="1.5"
+                      stroke="currentColor"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z"
+                      />
+                    </svg>
+                    <p class="mt-2 font-medium">
+                      Train models or run a simulation.
+                    </p>
+                  </div>
+
+                  <!-- Prediction Result View -->
+                  <div id="prediction-result-view" class="hidden">
+                    <div
+                      id="agreement-status-banner"
+                      class="p-3 rounded-lg mb-4 text-center font-semibold"
+                    ></div>
+                    <div
+                      class="border-b border-slate-200 dark:border-slate-700 mb-4"
+                    >
+                      <div id="prediction-tabs" class="flex space-x-1 -mb-px">
+                        <button data-tab="risk-score" class="tab-button active">
+                          Score</button
+                        ><button data-tab="profile" class="tab-button">
+                          Profile</button
+                        ><button data-tab="comparison" class="tab-button">
+                          Compare</button
+                        ><button data-tab="insights" class="tab-button">
+                          Insights
+                        </button>
+                      </div>
+                    </div>
+                    <div id="tab-content-risk-score" class="tab-content">
+                      <div class="text-center">
+                        <h4
+                          class="font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                        >
+                          Primary Model Prediction
+                        </h4>
+                        <p
+                          class="text-sm text-slate-500 dark:text-slate-400 mb-3"
+                        >
+                          Using
+                          <span
+                            id="selected-model-name"
+                            class="font-semibold"
+                          ></span>
+                          Model
+                        </p>
+                        <canvas
+                          id="predictionGaugeChart"
+                          class="max-w-xs mx-auto"
+                        ></canvas>
+                        <div
+                          id="risk-level-text"
+                          class="text-2xl font-bold mt-2"
+                        ></div>
+                      </div>
+                    </div>
+                    <div id="tab-content-profile" class="tab-content hidden">
+                      <h4
+                        class="font-semibold text-slate-700 dark:text-slate-300 mb-3 text-center"
+                      >
+                        Applicant Profile
+                      </h4>
+                      <p
+                        class="text-sm text-center text-slate-500 dark:text-slate-400 mb-4"
+                      >
+                        Applicant's metrics vs. a typical baseline.
+                      </p>
+                      <canvas id="applicantProfileChart"></canvas>
+                    </div>
+                    <div id="tab-content-comparison" class="tab-content hidden">
+                      <h4
+                        class="font-semibold text-slate-700 dark:text-slate-300 mb-3 text-center"
+                      >
+                        Model Comparison
+                      </h4>
+                      <canvas id="comparisonChart"></canvas>
+                    </div>
+                    <div id="tab-content-insights" class="tab-content hidden">
+                      <h4
+                        class="font-semibold text-slate-700 dark:text-slate-300 mb-3 text-center"
+                      >
+                        Prediction Insights (XAI)
+                      </h4>
+                      <div class="grid grid-cols-2 gap-4 mb-4">
+                        <div class="text-center">
+                          <canvas
+                            id="riskContributionChart"
+                            class="max-w-[120px] mx-auto"
+                          ></canvas>
+                        </div>
+                        <p
+                          class="text-sm text-slate-500 dark:text-slate-400 my-auto"
+                        >
+                          Summary of factors increasing or decreasing the
+                          predicted risk for the primary model.
+                        </p>
+                      </div>
+                      <canvas id="featureImportanceChart"></canvas>
+                    </div>
+                  </div>
+
+                  <!-- Simulation Result View -->
+                  <div id="simulation-result-view" class="hidden">
+                    <h4
+                      class="font-semibold text-slate-700 dark:text-slate-300 mb-3"
+                    >
+                      Portfolio Simulation Metrics
+                    </h4>
+                    <div class="grid grid-cols-3 gap-3 mb-6">
+                      <div class="metric-card">
+                        <div id="el-value" class="metric-value"></div>
+                        <div class="metric-label">Expected Loss</div>
+                      </div>
+                      <div class="metric-card">
+                        <div id="ul-value" class="metric-value"></div>
+                        <div class="metric-label">Unexpected Loss</div>
+                      </div>
+                      <div class="metric-card">
+                        <div id="cvar-value" class="metric-value"></div>
+                        <div class="metric-label">Credit VaR (99.9%)</div>
+                      </div>
+                    </div>
+                    <h4
+                      class="font-semibold text-slate-700 dark:text-slate-300 mb-3"
+                    >
+                      Simulated Loss Distribution
+                    </h4>
+                    <canvas id="lossDistributionChart"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Evaluation Page -->
+      <section id="evaluation" class="page">
+        <div
+          class="py-20 md:py-28 bg-slate-100 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800"
+        >
+          <div class="container mx-auto px-6">
+            <h2 class="section-title">Model Evaluation Dashboard</h2>
+            <p class="section-subtitle">
+              Simulate a model evaluation pipeline on a sample dataset. Analyze
+              and compare the performance of multiple models using
+              industry-standard metrics and visualizations.
+            </p>
+
+            <div
+              id="evaluation-initial-view"
+              class="text-center card-interactive max-w-2xl mx-auto"
+            >
+              <div class="card-content">
+                <svg
+                  class="mx-auto h-16 w-16 text-sky-500"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke-width="1.5"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"
+                  />
+                </svg>
+                <h3
+                  class="text-2xl font-bold text-slate-800 dark:text-slate-200 mt-4"
+                >
+                  Evaluate Model Performance
+                </h3>
+                <p class="text-slate-500 dark:text-slate-400 mt-2 mb-6">
+                  Click the button below to simulate loading a sample dataset
+                  and running a full evaluation across four different credit
+                  risk models.
+                </p>
+                <button
+                  id="run-evaluation-btn"
+                  class="w-full max-w-xs mx-auto bg-emerald-600 text-white font-semibold py-2.5 rounded-lg hover:bg-emerald-700 transition-colors duration-300 transform hover:scale-105"
+                >
+                  Load & Evaluate Sample Dataset
+                </button>
+                <div
+                  id="evaluation-progress-container"
+                  class="hidden mt-4 max-w-xs mx-auto"
+                >
+                  <div class="flex justify-between mb-1">
+                    <span
+                      class="text-base font-medium text-slate-700 dark:text-slate-300"
+                      >Evaluating...</span
+                    ><span
+                      id="evaluation-progress-percent"
+                      class="text-sm font-medium text-slate-700 dark:text-slate-300"
+                      >0%</span
+                    >
+                  </div>
+                  <div
+                    class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2.5"
+                  >
+                    <div
+                      id="evaluation-progress-bar-inner"
+                      class="progress-bar-inner"
+                      style="width: 0%"
+                    ></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="evaluation-results-view" class="hidden">
+              <div class="card-interactive">
+                <div class="card-content">
+                  <div
+                    class="border-b border-slate-200 dark:border-slate-700 mb-4"
+                  >
+                    <div id="evaluation-tabs" class="flex space-x-1 -mb-px">
+                      <button data-tab="dashboard" class="tab-button active">
+                        Dashboard</button
+                      ><button data-tab="roc-ks" class="tab-button">
+                        ROC & KS</button
+                      ><button data-tab="matrix" class="tab-button">
+                        Confusion Matrix</button
+                      ><button data-tab="importance" class="tab-button">
+                        Feature Importance
+                      </button>
+                    </div>
+                  </div>
+
+                  <div
+                    id="tab-content-dashboard"
+                    class="evaluation-tab-content"
+                  >
+                    <h4
+                      class="text-xl font-bold text-slate-800 dark:text-slate-200 mb-4"
+                    >
+                      Model Performance Comparison
+                    </h4>
+                    <div class="overflow-x-auto">
+                      <table class="w-full text-left">
+                        <thead
+                          class="bg-slate-50 dark:bg-slate-700/50 text-sm text-slate-600 dark:text-slate-400"
+                        >
+                          <tr>
+                            <th class="p-3 rounded-l-lg">Model</th>
+                            <th>AUC</th>
+                            <th>KS Statistic</th>
+                            <th>Accuracy</th>
+                            <th>Precision</th>
+                            <th>Recall</th>
+                            <th class="rounded-r-lg">F1-Score</th>
+                          </tr>
+                        </thead>
+                        <tbody
+                          id="metrics-table-body"
+                          class="divide-y divide-slate-200 dark:divide-slate-700 bg-white dark:bg-slate-800"
+                        >
+                          <!-- Rows will be injected by JS -->
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  <div
+                    id="tab-content-roc-ks"
+                    class="evaluation-tab-content hidden"
+                  >
+                    <div class="grid md:grid-cols-2 gap-8">
+                      <div>
+                        <h4
+                          class="text-xl font-bold text-slate-800 dark:text-slate-200 mb-4"
+                        >
+                          ROC Curve Comparison
+                        </h4>
+                        <canvas id="rocCurveChart"></canvas>
+                      </div>
+                      <div>
+                        <h4
+                          class="text-xl font-bold text-slate-800 dark:text-slate-200 mb-4"
+                        >
+                          KS Curve (LightGBM)
+                        </h4>
+                        <canvas id="ksCurveChart"></canvas>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div
+                    id="tab-content-matrix"
+                    class="evaluation-tab-content hidden"
+                  >
+                    <h4
+                      class="text-xl font-bold text-slate-800 dark:text-slate-200 mb-4"
+                    >
+                      Interactive Confusion Matrix
+                    </h4>
+                    <div class="grid md:grid-cols-3 gap-6">
+                      <div class="md:col-span-1">
+                        <label
+                          for="matrix-model-selector"
+                          class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2"
+                          >Select Model:</label
+                        >
+                        <select
+                          id="matrix-model-selector"
+                          class="select-input mb-4"
+                        >
+                          <option value="LightGBM" selected>LightGBM</option>
+                          <option value="Random Forest">Random Forest</option>
+                          <option value="Logistic Regression">
+                            Logistic Regression
+                          </option>
+                        </select>
+                        <label for="threshold-slider" class="slider-label"
+                          ><span>Threshold:</span
+                          ><span id="threshold-value" class="font-semibold"
+                            >0.50</span
+                          ></label
+                        >
+                        <input
+                          type="range"
+                          id="threshold-slider"
+                          min="0"
+                          max="1"
+                          step="0.01"
+                          value="0.5"
+                          class="slider-input"
+                        />
+                      </div>
+                      <div class="md:col-span-2">
+                        <div class="grid grid-cols-2 gap-2 text-center">
+                          <div
+                            class="bg-slate-100 dark:bg-slate-700 p-4 rounded-lg"
+                          >
+                            <div
+                              class="text-xs text-slate-500 dark:text-slate-400"
+                            >
+                              Predicted: Good
+                            </div>
+                          </div>
+                          <div
+                            class="bg-slate-100 dark:bg-slate-700 p-4 rounded-lg"
+                          >
+                            <div
+                              class="text-xs text-slate-500 dark:text-slate-400"
+                            >
+                              Predicted: Bad
+                            </div>
+                          </div>
+                          <div
+                            class="bg-emerald-50 dark:bg-emerald-900/30 p-6 rounded-lg border border-emerald-200 dark:border-emerald-500/30"
+                          >
+                            <div
+                              class="text-2xl font-bold text-emerald-700 dark:text-emerald-300"
+                              id="cm-tn"
+                            ></div>
+                            <div class="text-sm">True Negative</div>
+                          </div>
+                          <div
+                            class="bg-amber-50 dark:bg-amber-900/30 p-6 rounded-lg border border-amber-200 dark:border-amber-500/30"
+                          >
+                            <div
+                              class="text-2xl font-bold text-amber-700 dark:text-amber-300"
+                              id="cm-fp"
+                            ></div>
+                            <div class="text-sm">False Positive</div>
+                          </div>
+                          <div
+                            class="bg-red-50 dark:bg-red-900/30 p-6 rounded-lg border border-red-200 dark:border-red-500/30"
+                          >
+                            <div
+                              class="text-2xl font-bold text-red-700 dark:text-red-300"
+                              id="cm-fn"
+                            ></div>
+                            <div class="text-sm">False Negative</div>
+                          </div>
+                          <div
+                            class="bg-green-50 dark:bg-green-900/30 p-6 rounded-lg border border-green-200 dark:border-green-500/30"
+                          >
+                            <div
+                              class="text-2xl font-bold text-green-700 dark:text-green-300"
+                              id="cm-tp"
+                            ></div>
+                            <div class="text-sm">True Positive</div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div
+                    id="tab-content-importance"
+                    class="evaluation-tab-content hidden"
+                  >
+                    <h4
+                      class="text-xl font-bold text-slate-800 dark:text-slate-200 mb-4"
+                    >
+                      Feature Importance
+                    </h4>
+                    <div class="max-w-md mb-6">
+                      <label
+                        for="importance-model-selector"
+                        class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2"
+                        >Select Model:</label
+                      >
+                      <select
+                        id="importance-model-selector"
+                        class="select-input"
+                      >
+                        <option value="LightGBM" selected>
+                          LightGBM (SHAP)
+                        </option>
+                        <option value="Random Forest">
+                          Random Forest (SHAP)
+                        </option>
+                        <option value="Logistic Regression">
+                          Logistic Regression (Coefficients)
+                        </option>
+                      </select>
+                    </div>
+                    <canvas id="evalFeatureImportanceChart"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bg-slate-800 dark:bg-black/20 text-slate-400 py-12">
+      <div class="container mx-auto px-6 text-center">
+        <p>&copy; 2025 Jai Info. All Rights Reserved.</p>
+        <p class="text-sm mt-2">
+          Empowering Financial Institutions with Advanced Risk Analytics.
+        </p>
+      </div>
+    </footer>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        Chart.register(ChartDataLabels);
+
+        let predictionGaugeChart,
+          lossDistChart,
+          featureImportanceChart,
+          comparisonChart,
+          applicantProfileChart,
+          riskContributionChart;
+        let rocCurveChart, ksCurveChart, evalFeatureImportanceChart;
+
+        // --- UI Elements ---
+        const pages = document.querySelectorAll(".page");
+        const navLinks = document.querySelectorAll("header nav a");
+        const resultsPlaceholder = document.getElementById(
+          "results-placeholder"
+        );
+        const predictionResultView = document.getElementById(
+          "prediction-result-view"
+        );
+        const simulationResultView = document.getElementById(
+          "simulation-result-view"
+        );
+
+        const trainModelBtn = document.getElementById("train-model-btn");
+        const trainingProgressContainer = document.getElementById(
+          "training-progress-container"
+        );
+        const progressPercent = document.getElementById("progress-percent");
+        const progressBarInner = document.getElementById("progress-bar-inner");
+        const modelTrainingView = document.getElementById(
+          "model-training-view"
+        );
+        const modelPredictionView = document.getElementById(
+          "model-prediction-view"
+        );
+
+        const modelSelector = document.getElementById("model-selector");
+        const predictBtn = document.getElementById("predict-btn");
+
+        // --- Input Sliders & Values ---
+        const sliders = {
+          creditScore: {
+            slider: document.getElementById("credit-score-slider"),
+            valueEl: document.getElementById("credit-score-value"),
+            format: (v) => v,
+          },
+          annualIncome: {
+            slider: document.getElementById("annual-income-slider"),
+            valueEl: document.getElementById("annual-income-value"),
+            format: (v) => `₹${Number(v * 100000).toLocaleString("en-IN")}`,
+          },
+          loanAmount: {
+            slider: document.getElementById("loan-amount-slider"),
+            valueEl: document.getElementById("loan-amount-value"),
+            format: (v) => `₹${Number(v).toLocaleString("en-IN")}`,
+          },
+          ltv: {
+            slider: document.getElementById("ltv-slider"),
+            valueEl: document.getElementById("ltv-value"),
+            format: (v) => `${v}%`,
+          },
+          dti: {
+            slider: document.getElementById("dti-slider"),
+            valueEl: document.getElementById("dti-value"),
+            format: (v) => `${v}%`,
+          },
+          creditHistory: {
+            slider: document.getElementById("credit-history-slider"),
+            valueEl: document.getElementById("credit-history-value"),
+            format: (v) => `${v} years`,
+          },
+          openLines: {
+            slider: document.getElementById("open-lines-slider"),
+            valueEl: document.getElementById("open-lines-value"),
+            format: (v) => v,
+          },
+        };
+        const loanPurposeSelector = document.getElementById(
+          "loan-purpose-selector"
+        );
+
+        // Prediction Results
+        const agreementStatusBanner = document.getElementById(
+          "agreement-status-banner"
+        );
+        const predictionTabs = document.getElementById("prediction-tabs");
+        const tabContents = document.querySelectorAll(
+          "#prediction-result-view .tab-content"
+        );
+        const selectedModelNameEl = document.getElementById(
+          "selected-model-name"
+        );
+        const riskLevelText = document.getElementById("risk-level-text");
+
+        // Simulation
+        const runSimBtn = document.getElementById("run-simulation-btn");
+        const simulationsSlider = document.getElementById("simulations-slider");
+        const simulationsValue = document.getElementById("simulations-value");
+        const elValueEl = document.getElementById("el-value");
+        const ulValueEl = document.getElementById("ul-value");
+        const cvarValueEl = document.getElementById("cvar-value");
+
+        // --- Model State ---
+        let models = {};
+        let selectedModelKey = "gradient_boosting";
+
+        // --- Routing ---
+        const router = () => {
+          const hash = window.location.hash || "#home";
+          pages.forEach((page) => {
+            if (`#${page.id}` === hash) {
+              page.classList.add("active");
+            } else {
+              page.classList.remove("active");
+            }
+          });
+          navLinks.forEach((link) => {
+            if (link.getAttribute("href") === hash) {
+              link.classList.add("active");
+            } else {
+              link.classList.remove("active");
+            }
+          });
+          window.scrollTo(0, 0);
+        };
+
+        window.addEventListener("hashchange", router);
+        window.addEventListener("load", router);
+        document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+          anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            window.location.hash = this.getAttribute("href");
+          });
+        });
+
+        // --- UI Management ---
+        const showResultView = (view) => {
+          resultsPlaceholder.classList.add("hidden");
+          predictionResultView.classList.add("hidden");
+          simulationResultView.classList.add("hidden");
+          if (view === "prediction")
+            predictionResultView.classList.remove("hidden");
+          if (view === "simulation")
+            simulationResultView.classList.remove("hidden");
+        };
+
+        // --- Model Training Logic ---
+        trainModelBtn.addEventListener("click", () => {
+          trainModelBtn.disabled = true;
+          trainingProgressContainer.classList.remove("hidden");
+          let progress = 0;
+          const interval = setInterval(() => {
+            progress += 10;
+            progressPercent.textContent = `${progress}%`;
+            progressBarInner.style.width = `${progress}%`;
+            if (progress >= 100) {
+              clearInterval(interval);
+              models = {
+                logistic_regression: {
+                  name: "LogReg",
+                  predict: (i) =>
+                    1 /
+                    (1 +
+                      Math.exp(
+                        -(
+                          -5 +
+                          (i.loanAmount / i.annualIncome) * 2 -
+                          i.score * 1.5 +
+                          i.ltv * 1 +
+                          i.dti * 1.2 +
+                          i.purpose +
+                          i.openLines * 0.05 -
+                          i.creditHistory * 0.1
+                        )
+                      )),
+                },
+                gradient_boosting: {
+                  name: "LightGBM",
+                  predict: (i) =>
+                    1 /
+                    (1 +
+                      Math.exp(
+                        -(
+                          -4.5 +
+                          (i.loanAmount / i.annualIncome) * 3 -
+                          i.score * 2 +
+                          i.ltv ** 2 * 1.5 +
+                          i.dti * 1.5 +
+                          i.purpose * 1.5 +
+                          i.openLines * 0.1 -
+                          i.creditHistory * 0.15
+                        )
+                      )),
+                },
+                neural_network: {
+                  name: "Neural Net",
+                  predict: (i) =>
+                    1 /
+                    (1 +
+                      Math.exp(
+                        -(
+                          -4.2 +
+                          (i.loanAmount / i.annualIncome) * 2.5 +
+                          Math.sin(i.score * Math.PI) * 0.5 +
+                          i.ltv * i.dti * 2 +
+                          i.purpose * 2 -
+                          i.creditHistory * 0.2
+                        )
+                      )),
+                },
+              };
+              modelTrainingView.classList.add("hidden");
+              modelPredictionView.classList.remove("hidden");
+            }
+          }, 150);
+        });
+
+        // Model Selection
+        modelSelector.addEventListener("click", (e) => {
+          const button = e.target.closest(".model-card");
+          if (button) {
+            selectedModelKey = button.dataset.model;
+            modelSelector
+              .querySelectorAll(".model-card")
+              .forEach((card) => card.classList.remove("selected"));
+            button.classList.add("selected");
+          }
+        });
+
+        // --- Prediction Logic ---
+        const updateSliderValues = () => {
+          for (const key in sliders) {
+            const { slider, valueEl, format } = sliders[key];
+            valueEl.textContent = format(slider.value);
+          }
+        };
+        Object.values(sliders).forEach((s) =>
+          s.slider.addEventListener("input", updateSliderValues)
+        );
+
+        predictBtn.addEventListener("click", () => {
+          if (Object.keys(models).length === 0) return;
+
+          const purposeImpacts = {
+            debt_consolidation: 0.05,
+            home_purchase: -0.02,
+            business: 0.1,
+            other: 0.03,
+          };
+          const getSliderValue = (key) => parseFloat(sliders[key].slider.value);
+
+          const inputs = {
+            score: (getSliderValue("creditScore") - 300) / 550,
+            annualIncome: getSliderValue("annualIncome") * 100000,
+            loanAmount: getSliderValue("loanAmount"),
+            ltv: getSliderValue("ltv") / 100,
+            dti: getSliderValue("dti") / 100,
+            creditHistory: getSliderValue("creditHistory") / 30,
+            openLines: getSliderValue("openLines") / 30,
+            purpose: purposeImpacts[loanPurposeSelector.value],
+          };
+
+          const predictions = {};
+          Object.keys(models).forEach((key) => {
+            predictions[key] = models[key].predict(inputs);
+          });
+
+          showResultView("prediction");
+          updatePredictionUI(predictions);
+          updateFeatureImportance(inputs);
+          updateApplicantProfileChart(inputs);
+          predictionTabs
+            .querySelector('.tab-button[data-tab="risk-score"]')
+            .click();
+        });
+
+        const getRiskProfile = (prob) => {
+          const p = prob * 100;
+          if (p < 10) return { level: "Low Risk", color: "#10b981" };
+          if (p < 40) return { level: "Medium Risk", color: "#f59e0b" };
+          return { level: "High Risk", color: "#ef4444" };
+        };
+
+        function updatePredictionUI(predictions) {
+          const primaryPrediction = predictions[selectedModelKey];
+          const primaryProfile = getRiskProfile(primaryPrediction);
+
+          const riskLevels = Object.values(predictions).map(
+            (p) => getRiskProfile(p).level
+          );
+          const allAgree = new Set(riskLevels).size === 1;
+
+          if (allAgree) {
+            agreementStatusBanner.className =
+              "p-3 rounded-lg mb-4 text-center font-semibold bg-emerald-100 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30";
+            agreementStatusBanner.textContent =
+              "All Models Agree: High Confidence Decision";
+          } else {
+            agreementStatusBanner.className =
+              "p-3 rounded-lg mb-4 text-center font-semibold bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30";
+            agreementStatusBanner.textContent =
+              "Models Disagree: Manual Review Recommended";
+          }
+
+          selectedModelNameEl.textContent = models[selectedModelKey].name;
+          riskLevelText.textContent = primaryProfile.level;
+          riskLevelText.style.color = primaryProfile.color;
+
+          const gaugeCtx = document
+            .getElementById("predictionGaugeChart")
+            .getContext("2d");
+          if (predictionGaugeChart) predictionGaugeChart.destroy();
+          predictionGaugeChart = new Chart(gaugeCtx, {
+            type: "doughnut",
+            data: {
+              datasets: [
+                {
+                  data: [
+                    primaryPrediction * 100,
+                    100 - primaryPrediction * 100,
+                  ],
+                  backgroundColor: [
+                    primaryProfile.color,
+                    document.documentElement.classList.contains("dark")
+                      ? "#334155"
+                      : "#e5e7eb",
+                  ],
+                  borderWidth: 2,
+                  circumference: 180,
+                  rotation: 270,
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: true,
+              aspectRatio: 2,
+              cutout: "60%",
+              plugins: {
+                legend: { display: false },
+                tooltip: { enabled: false },
+                datalabels: {
+                  formatter: (v, c) =>
+                    c.dataIndex === 0 ? `${v.toFixed(1)}%` : "",
+                  color: document.documentElement.classList.contains("dark")
+                    ? "#e2e8f0"
+                    : "#1f2937",
+                  font: { size: 20, weight: "bold" },
+                  textAlign: "center",
+                },
+              },
+            },
+          });
+
+          const comparisonCtx = document
+            .getElementById("comparisonChart")
+            .getContext("2d");
+          if (comparisonChart) comparisonChart.destroy();
+          comparisonChart = new Chart(comparisonCtx, {
+            type: "bar",
+            data: {
+              labels: Object.values(models).map((m) => m.name),
+              datasets: [
+                {
+                  label: "Default Probability",
+                  data: Object.values(predictions).map((p) => p * 100),
+                  backgroundColor: Object.values(predictions).map(
+                    (p) => getRiskProfile(p).color + "B3"
+                  ),
+                  borderColor: Object.values(predictions).map(
+                    (p) => getRiskProfile(p).color
+                  ),
+                  borderWidth: 1,
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              scales: {
+                y: {
+                  beginAtZero: true,
+                  max: 100,
+                  title: { display: true, text: "Probability (%)" },
+                },
+              },
+              plugins: { legend: { display: false } },
+            },
+          });
+        }
+
+        function updateFeatureImportance(inputs) {
+          const baseInputs = { ...inputs };
+          for (const key in baseInputs) {
+            if (key !== "purpose") baseInputs[key] = 0.5;
+          }
+          baseInputs.purpose = 0;
+
+          const basePrediction = models[selectedModelKey].predict(baseInputs);
+
+          const impacts = {
+            "Credit Score":
+              models[selectedModelKey].predict({
+                ...baseInputs,
+                score: inputs.score,
+              }) - basePrediction,
+            "Income vs Loan":
+              models[selectedModelKey].predict({
+                ...baseInputs,
+                annualIncome: inputs.annualIncome,
+                loanAmount: inputs.loanAmount,
+              }) - basePrediction,
+            LTV:
+              models[selectedModelKey].predict({
+                ...baseInputs,
+                ltv: inputs.ltv,
+              }) - basePrediction,
+            DTI:
+              models[selectedModelKey].predict({
+                ...baseInputs,
+                dti: inputs.dti,
+              }) - basePrediction,
+            "Credit History":
+              models[selectedModelKey].predict({
+                ...baseInputs,
+                creditHistory: inputs.creditHistory,
+              }) - basePrediction,
+            "Open Lines":
+              models[selectedModelKey].predict({
+                ...baseInputs,
+                openLines: inputs.openLines,
+              }) - basePrediction,
+            "Loan Purpose":
+              models[selectedModelKey].predict({
+                ...baseInputs,
+                purpose: inputs.purpose,
+              }) - basePrediction,
+          };
+
+          const sortedImpacts = Object.entries(impacts).sort(
+            ([, a], [, b]) => Math.abs(b) - Math.abs(a)
+          );
+          const labels = sortedImpacts.map((item) => item[0]);
+          const data = sortedImpacts.map((item) => item[1] * 100);
+
+          const featureCtx = document
+            .getElementById("featureImportanceChart")
+            .getContext("2d");
+          if (featureImportanceChart) featureImportanceChart.destroy();
+          featureImportanceChart = new Chart(featureCtx, {
+            type: "bar",
+            data: {
+              labels,
+              datasets: [
+                {
+                  label: "Impact on Risk",
+                  data,
+                  backgroundColor: data.map((v) =>
+                    v > 0 ? "rgba(239, 68, 68, 0.7)" : "rgba(16, 185, 129, 0.7)"
+                  ),
+                  borderColor: data.map((v) => (v > 0 ? "#ef4444" : "#10b981")),
+                  borderWidth: 1,
+                },
+              ],
+            },
+            options: {
+              indexAxis: "y",
+              responsive: true,
+              scales: {
+                x: {
+                  title: {
+                    display: true,
+                    text: "Impact on Default Probability (%)",
+                  },
+                },
+              },
+              plugins: { legend: { display: false } },
+            },
+          });
+
+          const riskContributionCtx = document
+            .getElementById("riskContributionChart")
+            .getContext("2d");
+          if (riskContributionChart) riskContributionChart.destroy();
+          const increasingFactors = data.filter((v) => v > 0).length;
+          const decreasingFactors = data.filter((v) => v < 0).length;
+          riskContributionChart = new Chart(riskContributionCtx, {
+            type: "doughnut",
+            data: {
+              labels: ["Increasing Risk", "Decreasing Risk"],
+              datasets: [
+                {
+                  data: [increasingFactors, decreasingFactors],
+                  backgroundColor: [
+                    "rgba(239, 68, 68, 0.7)",
+                    "rgba(16, 185, 129, 0.7)",
+                  ],
+                  borderColor: ["#ef4444", "#10b981"],
+                  borderWidth: 1,
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              cutout: "60%",
+              plugins: {
+                legend: { display: false },
+                datalabels: { display: false },
+              },
+            },
+          });
+        }
+
+        function updateApplicantProfileChart(inputs) {
+          const ctx = document
+            .getElementById("applicantProfileChart")
+            .getContext("2d");
+          if (applicantProfileChart) applicantProfileChart.destroy();
+
+          // Lower is better for LTV, DTI, Loan/Income. Higher is better for Score, History.
+          const applicantData = [
+            inputs.score,
+            1 - inputs.ltv,
+            1 - inputs.dti,
+            1 - inputs.loanAmount / inputs.annualIncome,
+            inputs.creditHistory,
+          ];
+
+          applicantProfileChart = new Chart(ctx, {
+            type: "radar",
+            data: {
+              labels: [
+                "Credit Score",
+                "Security (LTV)",
+                "Affordability (DTI)",
+                "Leverage",
+                "Experience",
+              ],
+              datasets: [
+                {
+                  label: "Current Applicant",
+                  data: applicantData,
+                  backgroundColor: "rgba(59, 130, 246, 0.2)",
+                  borderColor: "rgba(59, 130, 246, 1)",
+                  borderWidth: 2,
+                  pointBackgroundColor: "rgba(59, 130, 246, 1)",
+                },
+                {
+                  label: "Baseline Profile",
+                  data: [0.7, 0.7, 0.7, 0.8, 0.6], // A solid baseline profile
+                  backgroundColor: "rgba(203, 213, 225, 0.2)",
+                  borderColor: "rgba(100, 116, 139, 1)",
+                  borderWidth: 2,
+                  pointBackgroundColor: "rgba(100, 116, 139, 1)",
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              scales: {
+                r: {
+                  beginAtZero: true,
+                  max: 1,
+                  pointLabels: { font: { size: 12 } },
+                  ticks: { display: false },
+                },
+              },
+              plugins: {
+                legend: { position: "bottom" },
+              },
+            },
+          });
+        }
+
+        // Tab logic
+        predictionTabs.addEventListener("click", (e) => {
+          const button = e.target.closest(".tab-button");
+          if (button) {
+            predictionTabs
+              .querySelectorAll(".tab-button")
+              .forEach((btn) => btn.classList.remove("active"));
+            button.classList.add("active");
+            tabContents.forEach((content) => content.classList.add("hidden"));
+            document
+              .getElementById(`tab-content-${button.dataset.tab}`)
+              .classList.remove("hidden");
+          }
+        });
+
+        // --- Simulation Logic ---
+        runSimBtn.addEventListener("click", () => {
+          runSimBtn.disabled = true;
+          runSimBtn.textContent = "Simulating...";
+          setTimeout(() => {
+            showResultView("simulation");
+            const numSimulations = parseInt(simulationsSlider.value);
+            const losses = Array.from({ length: numSimulations }, () =>
+              Math.max(
+                0,
+                0.0225 +
+                  (Math.random() * 2 -
+                    1 +
+                    (Math.random() * 2 - 1) +
+                    (Math.random() * 2 - 1)) *
+                    0.008
+              )
+            );
+            losses.sort((a, b) => a - b);
+            const el = 0.0225,
+              ul = Math.sqrt(
+                losses.reduce((s, v) => s + Math.pow(v - el, 2), 0) /
+                  numSimulations
+              ),
+              cvar = losses[Math.floor(numSimulations * 0.999)];
+
+            elValueEl.textContent = `${(el * 100).toFixed(2)}%`;
+            ulValueEl.textContent = `${(ul * 100).toFixed(2)}%`;
+            cvarValueEl.textContent = `${(cvar * 100).toFixed(2)}%`;
+
+            const bins = 50,
+              min = losses[0],
+              max = losses[losses.length - 1],
+              width = (max - min) / bins;
+            const hist = new Array(bins).fill(0);
+            losses.forEach(
+              (l) => hist[Math.min(bins - 1, Math.floor((l - min) / width))]++
+            );
+            const labels = Array.from(
+              { length: bins },
+              (_, i) => `${((min + i * width) * 100).toFixed(2)}%`
+            );
+
+            const ctx = document
+              .getElementById("lossDistributionChart")
+              .getContext("2d");
+            if (lossDistChart) lossDistChart.destroy();
+            lossDistChart = new Chart(ctx, {
+              type: "bar",
+              data: {
+                labels,
+                datasets: [
+                  {
+                    data: hist,
+                    backgroundColor: "rgba(59, 130, 246, 0.7)",
+                    borderColor: "rgba(59, 130, 246, 1)",
+                    borderWidth: 1,
+                  },
+                ],
+              },
+              options: {
+                plugins: { legend: { display: false } },
+                scales: {
+                  y: { grid: { display: false } },
+                  x: { grid: { display: false } },
+                },
+              },
+            });
+
+            runSimBtn.disabled = false;
+            runSimBtn.textContent = "Run Portfolio Simulation";
+          }, 500);
+        });
+        simulationsSlider.addEventListener(
+          "input",
+          () =>
+            (simulationsValue.textContent = Number(
+              simulationsSlider.value
+            ).toLocaleString())
+        );
+
+        // --- Evaluation Page Logic ---
+        const runEvalBtn = document.getElementById("run-evaluation-btn");
+        const evalInitialView = document.getElementById(
+          "evaluation-initial-view"
+        );
+        const evalResultsView = document.getElementById(
+          "evaluation-results-view"
+        );
+        const evalProgressContainer = document.getElementById(
+          "evaluation-progress-container"
+        );
+        const evalProgressBarInner = document.getElementById(
+          "evaluation-progress-bar-inner"
+        );
+        const evalProgressPercent = document.getElementById(
+          "evaluation-progress-percent"
+        );
+        const evalTabs = document.getElementById("evaluation-tabs");
+        const evalTabContents = document.querySelectorAll(
+          ".evaluation-tab-content"
+        );
+
+        runEvalBtn.addEventListener("click", () => {
+          runEvalBtn.disabled = true;
+          evalProgressContainer.classList.remove("hidden");
+          let progress = 0;
+          const interval = setInterval(() => {
+            progress += 10;
+            evalProgressPercent.textContent = `${progress}%`;
+            evalProgressBarInner.style.width = `${progress}%`;
+            if (progress >= 100) {
+              clearInterval(interval);
+              evalInitialView.classList.add("hidden");
+              evalResultsView.classList.remove("hidden");
+              populateEvaluationDashboard();
+              runEvalBtn.disabled = false;
+            }
+          }, 150);
+        });
+
+        evalTabs.addEventListener("click", (e) => {
+          const button = e.target.closest(".tab-button");
+          if (button) {
+            evalTabs
+              .querySelectorAll(".tab-button")
+              .forEach((btn) => btn.classList.remove("active"));
+            button.classList.add("active");
+            evalTabContents.forEach((content) =>
+              content.classList.add("hidden")
+            );
+            document
+              .getElementById(`tab-content-${button.dataset.tab}`)
+              .classList.remove("hidden");
+          }
+        });
+
+        function populateEvaluationDashboard() {
+          // 1. Populate Metrics Table
+          const metricsData = [
+            {
+              model: "Logistic Regression",
+              auc: 0.88,
+              ks: 0.65,
+              acc: 0.92,
+              prec: 0.85,
+              rec: 0.93,
+              f1: 0.89,
+            },
+            {
+              model: "Random Forest",
+              auc: 0.92,
+              ks: 0.74,
+              acc: 0.94,
+              prec: 0.9,
+              rec: 0.95,
+              f1: 0.92,
+            },
+            {
+              model: "LightGBM",
+              auc: 0.94,
+              ks: 0.78,
+              acc: 0.95,
+              prec: 0.92,
+              rec: 0.96,
+              f1: 0.94,
+            },
+            {
+              model: "Ensemble",
+              auc: 0.96,
+              ks: 0.82,
+              acc: 0.97,
+              prec: 0.95,
+              rec: 0.97,
+              f1: 0.96,
+            },
+          ];
+          const tableBody = document.getElementById("metrics-table-body");
+          tableBody.innerHTML = "";
+          metricsData.forEach((data) => {
+            const row = `<tr class="hover:bg-slate-50 dark:hover:bg-slate-700/50">
+                        <td class="p-3 font-semibold">${data.model}</td>
+                        <td>${data.auc.toFixed(2)}</td>
+                        <td>${data.ks.toFixed(2)}</td>
+                        <td>${data.acc.toFixed(2)}</td>
+                        <td>${data.prec.toFixed(2)}</td>
+                        <td>${data.rec.toFixed(2)}</td>
+                        <td>${data.f1.toFixed(2)}</td>
+                    </tr>`;
+            tableBody.innerHTML += row;
+          });
+
+          // 2. Create ROC and KS Charts
+          createRocChart();
+          createKsChart();
+
+          // 3. Setup Interactive Confusion Matrix
+          const thresholdSlider = document.getElementById("threshold-slider");
+          const thresholdValue = document.getElementById("threshold-value");
+          const updateConfusionMatrix = () => {
+            const threshold = parseFloat(thresholdSlider.value);
+            thresholdValue.textContent = threshold.toFixed(2);
+            // Simulate matrix values changing with threshold
+            const total = 10000;
+            const tp = Math.round(4500 * (1 - threshold));
+            const fn = 5000 - tp;
+            const fp = Math.round(500 * (1 - threshold));
+            const tn = 5000 - fp;
+            document.getElementById("cm-tp").textContent = tp;
+            document.getElementById("cm-fn").textContent = fn;
+            document.getElementById("cm-fp").textContent = fp;
+            document.getElementById("cm-tn").textContent = tn;
+          };
+          thresholdSlider.addEventListener("input", updateConfusionMatrix);
+          updateConfusionMatrix(); // Initial call
+
+          // 4. Setup Feature Importance
+          const importanceModelSelector = document.getElementById(
+            "importance-model-selector"
+          );
+          const updateImportanceChart = () => {
+            const model = importanceModelSelector.value;
+            createEvalFeatureImportanceChart(model);
+          };
+          importanceModelSelector.addEventListener(
+            "change",
+            updateImportanceChart
+          );
+          updateImportanceChart(); // Initial call
+        }
+
+        function createRocChart() {
+          const ctx = document.getElementById("rocCurveChart").getContext("2d");
+          const rocData = {
+            labels: Array.from({ length: 11 }, (_, i) => (i * 0.1).toFixed(1)),
+            datasets: [
+              {
+                label: "Logistic Regression",
+                data: [0, 0.2, 0.4, 0.58, 0.7, 0.8, 0.88, 0.93, 0.96, 0.99, 1],
+                borderColor: "#f59e0b",
+                tension: 0.2,
+                fill: false,
+              },
+              {
+                label: "Random Forest",
+                data: [
+                  0, 0.3, 0.55, 0.72, 0.82, 0.89, 0.94, 0.97, 0.98, 0.99, 1,
+                ],
+                borderColor: "#10b981",
+                tension: 0.2,
+                fill: false,
+              },
+              {
+                label: "LightGBM",
+                data: [
+                  0, 0.35, 0.6, 0.78, 0.87, 0.92, 0.96, 0.98, 0.99, 0.99, 1,
+                ],
+                borderColor: "#3b82f6",
+                tension: 0.2,
+                fill: false,
+              },
+              {
+                label: "Ensemble",
+                data: [0, 0.4, 0.68, 0.82, 0.9, 0.94, 0.97, 0.98, 0.99, 1, 1],
+                borderColor: "#6366f1",
+                tension: 0.2,
+                fill: false,
+              },
+            ],
+          };
+          if (rocCurveChart) rocCurveChart.destroy();
+          rocCurveChart = new Chart(ctx, {
+            type: "line",
+            data: rocData,
+            options: {
+              scales: {
+                x: { title: { text: "False Positive Rate", display: true } },
+                y: { title: { text: "True Positive Rate", display: true } },
+              },
+              plugins: { legend: { position: "bottom" } },
+            },
+          });
+        }
+
+        function createKsChart() {
+          const ctx = document.getElementById("ksCurveChart").getContext("2d");
+          const ksLabels = Array.from({ length: 10 }, (_, i) => i + 1);
+          const goodData = [0, 5, 15, 30, 50, 70, 85, 95, 99, 100];
+          const badData = [20, 40, 60, 75, 85, 92, 96, 98, 99, 100];
+          const diffData = badData.map((d, i) => d - goodData[i]);
+          const maxDiff = Math.max(...diffData);
+          const maxDiffIndex = diffData.indexOf(maxDiff);
+
+          if (ksCurveChart) ksCurveChart.destroy();
+          ksCurveChart = new Chart(ctx, {
+            type: "line",
+            data: {
+              labels: ksLabels,
+              datasets: [
+                {
+                  label: "Good",
+                  data: goodData,
+                  borderColor: "#10b981",
+                  fill: false,
+                },
+                {
+                  label: "Bad",
+                  data: badData,
+                  borderColor: "#ef4444",
+                  fill: false,
+                },
+                {
+                  label: "Difference",
+                  data: diffData,
+                  borderColor: "#a8a29e",
+                  borderDash: [5, 5],
+                  fill: false,
+                },
+              ],
+            },
+            options: {
+              scales: {
+                x: { title: { text: "Deciles", display: true } },
+                y: { title: { text: "Cumulative %", display: true }, max: 100 },
+              },
+              plugins: {
+                legend: { position: "bottom" },
+                annotation: {
+                  annotations: {
+                    line1: {
+                      type: "line",
+                      xMin: maxDiffIndex,
+                      xMax: maxDiffIndex,
+                      yMin: goodData[maxDiffIndex],
+                      yMax: badData[maxDiffIndex],
+                      borderColor: "#3b82f6",
+                      borderWidth: 2,
+                    },
+                  },
+                },
+              },
+            },
+          });
+        }
+
+        function createEvalFeatureImportanceChart(model) {
+          const ctx = document
+            .getElementById("evalFeatureImportanceChart")
+            .getContext("2d");
+          let data, options;
+          const baseLabels = [
+            "Credit History",
+            "Loan/Income Ratio",
+            "Credit Score",
+            "DTI",
+            "Open Lines",
+          ];
+
+          if (model === "Logistic Regression") {
+            data = {
+              labels: baseLabels,
+              datasets: [
+                {
+                  data: [-0.8, 0.7, -0.6, 0.5, 0.2],
+                  backgroundColor: (d) =>
+                    d.raw > 0
+                      ? "rgba(239, 68, 68, 0.7)"
+                      : "rgba(16, 185, 129, 0.7)",
+                },
+              ],
+            };
+            options = {
+              indexAxis: "y",
+              plugins: { legend: { display: false } },
+              scales: {
+                x: { title: { display: true, text: "Coefficient Value" } },
+              },
+            };
+          } else {
+            const importanceData =
+              model === "LightGBM"
+                ? [0.9, 0.8, 0.75, 0.5, 0.3]
+                : [0.85, 0.82, 0.7, 0.55, 0.25];
+            data = {
+              labels: baseLabels,
+              datasets: [
+                {
+                  data: importanceData,
+                  backgroundColor: "rgba(59, 130, 246, 0.7)",
+                },
+              ],
+            };
+            options = {
+              indexAxis: "y",
+              plugins: { legend: { display: false } },
+              scales: {
+                x: {
+                  title: { display: true, text: "Mean Absolute SHAP Value" },
+                },
+              },
+            };
+          }
+
+          if (evalFeatureImportanceChart) evalFeatureImportanceChart.destroy();
+          evalFeatureImportanceChart = new Chart(ctx, {
+            type: "bar",
+            data,
+            options,
+          });
+        }
+
+        // --- Initial Setup ---
+        const observer = new IntersectionObserver(
+          (entries) =>
+            entries.forEach(
+              (e) => e.isIntersecting && e.target.classList.add("visible")
+            ),
+          { threshold: 0.1 }
+        );
+        document
+          .querySelectorAll(".fade-in-up")
+          .forEach((el) => observer.observe(el));
+        updateSliderValues();
+
+        // --- Dark Mode Toggle ---
+        const themeToggleBtn = document.getElementById("theme-toggle");
+        const darkIcon = document.getElementById("theme-toggle-dark-icon");
+        const lightIcon = document.getElementById("theme-toggle-light-icon");
+
+        const applyTheme = (theme) => {
+          if (theme === "dark") {
+            document.documentElement.classList.add("dark");
+            darkIcon.classList.remove("hidden");
+            lightIcon.classList.add("hidden");
+          } else {
+            document.documentElement.classList.remove("dark");
+            darkIcon.classList.add("hidden");
+            lightIcon.classList.remove("hidden");
+          }
+          // This is a placeholder. A full implementation would re-render charts with new colors.
+          console.log("Theme changed, charts would be updated here.");
+        };
+
+        themeToggleBtn.addEventListener("click", () => {
+          const isDark = document.documentElement.classList.contains("dark");
+          localStorage.setItem("color-theme", isDark ? "light" : "dark");
+          applyTheme(isDark ? "light" : "dark");
+        });
+
+        // On page load or when changing themes, best to add inline in `head` to avoid FOUC
+        const storedTheme = localStorage.getItem("color-theme");
+        const systemPrefersDark = window.matchMedia(
+          "(prefers-color-scheme: dark)"
+        ).matches;
+        if (storedTheme === "dark" || (!storedTheme && systemPrefersDark)) {
+          applyTheme("dark");
+        } else {
+          applyTheme("light");
+        }
+      });
+    </script>
+  </body>
+</html>
